@@ -112,24 +112,39 @@ function isBlocked(message) {
   return blockedKeywords.some(word => text.includes(word));
 }
 
+function normalizeCategoryText(str = "") {
+  return String(str)
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^\w\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function findMatchingProducts(userMessage, products) {
   if (!userMessage || !Array.isArray(products) || products.length === 0) {
     return [];
   }
 
   const query = userMessage.toLowerCase().trim();
+  const normQuery = normalizeCategoryText(query);
 
   // ONLY consider products that are strictly active and IN STOCK!
   const inStockProducts = products.filter(
     (product) => product && product.status !== false && Number(product.stock) > 0
   );
 
-  // 1. Direct category match if user asked for a specific category
-  const directCategoryMatches = inStockProducts.filter(product => {
-    const catName = (product.category_id?.name || "").toLowerCase();
-    if (!catName) return false;
-    const cleanQuery = query.replace(/show\s+me|category|categories|products?|list\s+of|give\s+me/gi, '').trim();
-    return cleanQuery.length > 2 && (catName.includes(cleanQuery) || query.includes(catName));
+  // 1. Direct category match if user asked for a specific category (ignoring commas, '&', extra spaces)
+  const cleanQuery = normalizeCategoryText(
+    query.replace(/show\s+me|category|categories|products?|list\s+of|give\s+me/gi, " ")
+  );
+  const directCategoryMatches = inStockProducts.filter((product) => {
+    const normCat = normalizeCategoryText(product.category_id?.name || "");
+    if (!normCat) return false;
+    return (
+      (cleanQuery.length > 2 && (normCat.includes(cleanQuery) || cleanQuery.includes(normCat))) ||
+      normQuery.includes(normCat)
+    );
   });
 
   if (directCategoryMatches.length > 0) {
@@ -151,22 +166,25 @@ function findMatchingProducts(userMessage, products) {
     "with", "under", "below", "above", "price", "store", "buy", "best", "some", "any", "which"
   ]);
 
-  const rawTokens = query.replace(/[^\w\s]/gi, ' ').split(/\s+/);
-  const keywords = rawTokens.filter(token => token.length > 1 && !stopWords.has(token));
+  const rawTokens = normQuery.split(/\s+/);
+  const keywords = rawTokens.filter((token) => token.length > 1 && !stopWords.has(token));
+  if (keywords.length === 0) {
+    return [];
+  }
 
-  let matched = inStockProducts.filter(product => {
-    const catName = (product.category_id?.name || "").toLowerCase();
-    const brandName = (product.brand_id?.name || "").toLowerCase();
-    const prodName = (product.name || "").toLowerCase();
-    const prodDesc = (product.description || "").toLowerCase();
-    const keywordsStr = (product.seoKeywords || "").toLowerCase();
+  const matched = inStockProducts.filter((product) => {
+    const catName = normalizeCategoryText(product.category_id?.name || "");
+    const brandName = normalizeCategoryText(product.brand_id?.name || "");
+    const prodName = normalizeCategoryText(product.name || "");
+    const prodDesc = normalizeCategoryText(product.description || "");
+    const keywordsStr = normalizeCategoryText(product.seoKeywords || "");
 
     // Check keyword match in category, name, brand, or description
-    if (keywords.some(kw => catName.includes(kw))) return true;
-    if (keywords.some(kw => prodName.includes(kw))) return true;
-    if (keywords.some(kw => brandName.includes(kw))) return true;
-    if (keywords.some(kw => keywordsStr.includes(kw))) return true;
-    if (keywords.some(kw => kw.length > 3 && prodDesc.includes(kw))) return true;
+    if (keywords.some((kw) => catName.includes(kw))) return true;
+    if (keywords.some((kw) => prodName.includes(kw))) return true;
+    if (keywords.some((kw) => brandName.includes(kw))) return true;
+    if (keywords.some((kw) => keywordsStr.includes(kw))) return true;
+    if (keywords.some((kw) => kw.length > 3 && prodDesc.includes(kw))) return true;
 
     return false;
   });
@@ -622,6 +640,7 @@ export default function MyChatBot() {
 
       try {
         // Find matching in-stock products for query
+        const localMatches = findMatchingProducts(userText, allProducts);
         const pathParts = (location.pathname || "").split("/");
         const currentProductId = location.pathname.toLowerCase().includes("/shopdetail/")
           ? pathParts[pathParts.length - 1]
