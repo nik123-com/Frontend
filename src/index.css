@@ -99,7 +99,7 @@ body {
 
 /* Responsive main content offset for fixed header */
 .page-content-offset {
-  padding-top: 115px;
+  padding-top: 103px;
 }
 
 .admin-page-content-offset {
@@ -112,8 +112,6 @@ body {
 }
 
 @media (max-width: 1199.98px) {
-
-  .page-content-offset,
   .admin-page-content-offset {
     padding-top: 80px;
   }
@@ -121,6 +119,12 @@ body {
   .hero-header,
   .page-header {
     margin-top: 0 !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .page-content-offset {
+    padding-top: 66px;
   }
 }
 

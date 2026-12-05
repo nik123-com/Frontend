@@ -57,7 +57,7 @@ export default function TimeGreetingBanner() {
   const clockBg = isNight ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.85)";
 
   return (
-    <div className="container my-3 my-md-4">
+    <div className="container my-0">
       <div
         className="p-3 p-md-4 rounded-4 shadow-sm position-relative overflow-hidden"
         style={{
