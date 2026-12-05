@@ -192,51 +192,36 @@ export default function TimeGreetingBanner() {
               </small>
             </div>
 
-            {/* Contextual Quick Links */}
-            <div className="mt-2 d-flex gap-2 justify-content-lg-end flex-wrap">
-              {!userInfo.isLogin ? (
-                <>
+            {/* Contextual Quick Links (logged-in users only) */}
+            {userInfo.isLogin && (
+              <div className="mt-2 d-flex gap-2 justify-content-lg-end flex-wrap">
+                {userInfo.role === "Vendor" ? (
                   <Link
-                    to="/login"
-                    className="btn btn-sm btn-primary rounded-pill px-3 py-1 fw-semibold shadow-xs"
+                    to="/vendor"
+                    className="btn btn-sm btn-warning text-dark rounded-pill px-3 py-1 fw-bold shadow-xs"
                     style={{ fontSize: "0.82rem" }}
                   >
-                    <i className="fa-solid fa-right-to-bracket me-1"></i> Sign In
+                    <i className="fa-solid fa-gauge-high me-1"></i> Vendor Dashboard
                   </Link>
+                ) : userInfo.role === "Admin" ? (
                   <Link
-                    to="/customerReg"
-                    className="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 fw-semibold bg-white"
+                    to="/admin"
+                    className="btn btn-sm btn-danger rounded-pill px-3 py-1 fw-bold shadow-xs"
                     style={{ fontSize: "0.82rem" }}
                   >
-                    <i className="fa-solid fa-user-plus me-1"></i> Register
+                    <i className="fa-solid fa-shield-halved me-1"></i> Admin Panel
                   </Link>
-                </>
-              ) : userInfo.role === "Vendor" ? (
-                <Link
-                  to="/vendor"
-                  className="btn btn-sm btn-warning text-dark rounded-pill px-3 py-1 fw-bold shadow-xs"
-                  style={{ fontSize: "0.82rem" }}
-                >
-                  <i className="fa-solid fa-gauge-high me-1"></i> Vendor Dashboard
-                </Link>
-              ) : userInfo.role === "Admin" ? (
-                <Link
-                  to="/admin"
-                  className="btn btn-sm btn-danger rounded-pill px-3 py-1 fw-bold shadow-xs"
-                  style={{ fontSize: "0.82rem" }}
-                >
-                  <i className="fa-solid fa-shield-halved me-1"></i> Admin Panel
-                </Link>
-              ) : (
-                <Link
-                  to="/myprofile"
-                  className="btn btn-sm btn-success rounded-pill px-3 py-1 fw-semibold shadow-xs"
-                  style={{ fontSize: "0.82rem" }}
-                >
-                  <i className="fa-solid fa-user me-1"></i> My Account
-                </Link>
-              )}
-            </div>
+                ) : (
+                  <Link
+                    to="/myprofile"
+                    className="btn btn-sm btn-success rounded-pill px-3 py-1 fw-semibold shadow-xs"
+                    style={{ fontSize: "0.82rem" }}
+                  >
+                    <i className="fa-solid fa-user me-1"></i> My Account
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
