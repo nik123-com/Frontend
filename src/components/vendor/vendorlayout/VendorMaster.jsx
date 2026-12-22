@@ -6,6 +6,7 @@ import { baseUrl, vendor_profile } from "../../endpoints";
 import VendorSidebar from "./VendorSidebar";
 import VendorHeader from "./VendorHeader";
 import VendorRewardNotifier from "./VendorRewardNotifier";
+import { hasValidRoleSession } from "../../auth/ProtectedRoute";
 
 export default function VendorMaster() {
   const navigate = useNavigate();
@@ -13,9 +14,7 @@ export default function VendorMaster() {
   const [loading, setLoading] = useState(true);
 
   const token = sessionStorage.getItem("token");
-  const isLogin = sessionStorage.getItem("isLogin") === "true";
-  const userType = sessionStorage.getItem("userType");
-  const isVendorAuthorized = Boolean(token && isLogin && String(userType) === "3");
+  const isVendorAuthorized = hasValidRoleSession(["3"]);
 
   const fetchProfile = async () => {
     if (!isVendorAuthorized) {

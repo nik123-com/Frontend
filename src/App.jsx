@@ -10,6 +10,7 @@ import { CartProvider } from "./context/CartContext";
 // Layout components
 import MasterPage from "./components/layout/MasterPage";
 import AdminMaster from "./components/admin/adminlayout/AdminMaster";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 import MyChatBot from "./components/layout/Chat";
 import VoiceSearch from "./components/layout/VoiceSearch";
 import ScrollToTop from "./components/layout/ScrollToTop";
@@ -99,28 +100,29 @@ function App() {
                 <Route path="/ShopDetail/:_id" element={<ShopDetail />} ></Route>
                 <Route path="/shopDetail" element={<ShopDetail />} ></Route>
                 <Route path="/shopDetail/:_id" element={<ShopDetail />} ></Route>
-                <Route path="/viewWishlist" element={<ShowWishList />} ></Route>
-                <Route path="/wishlist/:_id" element={<ViewWishList />} ></Route>
-
-                {/* Page Column : */}
-                <Route path="/cart" element={<Cart />} ></Route>
-                <Route path="/Checkout" element={<Checkout />} ></Route>
-                <Route path="/checkout" element={<Checkout />} ></Route>
-
-                <Route path="/address/add" element={<Address />} ></Route>
-                <Route path="/myorders" element={<MyOrders />} ></Route>
                 <Route path="/Contact" element={<Contact />} ></Route>
                 <Route path="/contact" element={<Contact />} ></Route>
                 <Route path="/login" element={<Login />} ></Route>
                 {/* Signup  */}
                 <Route path="/customerReg" element={<CustomerReg />}></Route>
                 <Route path="/vendor/register" element={<VendorRegister />}></Route>
-                <Route path="/changepass" element={<ChangePassword />}></Route>
                 <Route path="/forgot-password" element={<ForgotPassword />}></Route>
                 <Route path="/reset-password/:token" element={<ResetPassword />}></Route>
-                <Route path="/queries" element={<CustomerQueries />}></Route>
-                <Route path="/myprofile" element={<CustomerProfile />}></Route>
-                <Route path="/profile" element={<CustomerProfile />}></Route>
+
+                {/* Protected Customer Routes */}
+                <Route element={<ProtectedRoute allowedRoles={["2"]} />}>
+                  <Route path="/viewWishlist" element={<ShowWishList />} ></Route>
+                  <Route path="/wishlist/:_id" element={<ViewWishList />} ></Route>
+                  <Route path="/cart" element={<Cart />} ></Route>
+                  <Route path="/Checkout" element={<Checkout />} ></Route>
+                  <Route path="/checkout" element={<Checkout />} ></Route>
+                  <Route path="/address/add" element={<Address />} ></Route>
+                  <Route path="/myorders" element={<MyOrders />} ></Route>
+                  <Route path="/changepass" element={<ChangePassword />}></Route>
+                  <Route path="/queries" element={<CustomerQueries />}></Route>
+                  <Route path="/myprofile" element={<CustomerProfile />}></Route>
+                  <Route path="/profile" element={<CustomerProfile />}></Route>
+                </Route>
               </Route>
 
               {/* Vendor Panel */}

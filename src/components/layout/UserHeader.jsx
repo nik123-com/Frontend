@@ -7,11 +7,13 @@ import { checkRankReward } from "../server/Customer";
 import { toast } from "react-toastify";
 import socket from "../../socket";
 import LogoutVideoModal from "./LogoutVideoModal";
+import { hasValidRoleSession } from "../auth/ProtectedRoute";
 
 function UserHeader() {
   const location = useLocation();
   const navigate = useNavigate();
   const isLogin = sessionStorage.getItem("isLogin") === "true";
+  const isCustomer = hasValidRoleSession(["2"]);
   const [isNavCollapsed, setIsNavCollapsed] = useState(true);
   const handleNavCollapse = () => setIsNavCollapsed(!isNavCollapsed);
 
@@ -330,15 +332,19 @@ function UserHeader() {
                 <Link to="/Contact" className={`nav-item nav-link px-3 py-2 ${location.pathname.toLowerCase().includes('contact') ? 'active' : ''}`} onClick={() => setIsNavCollapsed(true)}>
                   Contact
                 </Link>
-                <Link to="/viewWishlist" className={`nav-item nav-link px-3 py-2 ${location.pathname.toLowerCase().includes('wishlist') ? 'active' : ''}`} onClick={() => setIsNavCollapsed(true)}>
-                  View WishList
-                </Link>
-                <Link to="/myorders" className={`nav-item nav-link px-3 py-2 ${location.pathname.toLowerCase().includes('myorders') ? 'active' : ''}`} onClick={() => setIsNavCollapsed(true)}>
-                  My Orders
-                </Link>
-                <Link to="/queries" className={`nav-item nav-link px-3 py-2 ${location.pathname.toLowerCase().includes('queries') ? 'active' : ''}`} onClick={() => setIsNavCollapsed(true)}>
-                  Queries
-                </Link>
+                {isCustomer && (
+                  <>
+                    <Link to="/viewWishlist" className={`nav-item nav-link px-3 py-2 ${location.pathname.toLowerCase().includes('wishlist') ? 'active' : ''}`} onClick={() => setIsNavCollapsed(true)}>
+                      View WishList
+                    </Link>
+                    <Link to="/myorders" className={`nav-item nav-link px-3 py-2 ${location.pathname.toLowerCase().includes('myorders') ? 'active' : ''}`} onClick={() => setIsNavCollapsed(true)}>
+                      My Orders
+                    </Link>
+                    <Link to="/queries" className={`nav-item nav-link px-3 py-2 ${location.pathname.toLowerCase().includes('queries') ? 'active' : ''}`} onClick={() => setIsNavCollapsed(true)}>
+                      Queries
+                    </Link>
+                  </>
+                )}
               </div>
               <div className="d-flex my-2 my-xl-0 ms-auto align-items-center position-relative flex-shrink-0">
                 <button
@@ -601,17 +607,17 @@ function UserHeader() {
                   </div>
                 )}
 
-                <Link to="/cart" className="position-relative me-3 me-xl-4 my-auto" onClick={() => setIsNavCollapsed(true)}>
-                  <i className="fa fa-shopping-bag fa-2x text-primary" style={{ color: "#81c408" }} />
-                  {isLogin && (
+                {isCustomer && (
+                  <Link to="/cart" className="position-relative me-3 me-xl-4 my-auto" onClick={() => setIsNavCollapsed(true)}>
+                    <i className="fa fa-shopping-bag fa-2x text-primary" style={{ color: "#81c408" }} />
                     <span
                       className="position-absolute bg-secondary rounded-circle d-flex align-items-center justify-content-center text-dark px-1"
                       style={{ top: "-5px", left: 15, height: 20, minWidth: 20 }}
                     >
                       {cartCount}
                     </span>
-                  )}
-                </Link>
+                  </Link>
+                )}
 
                 {isLogin ? (
                   <div className="position-relative ms-1 my-auto" ref={profileRef}>
