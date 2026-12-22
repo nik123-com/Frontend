@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { baseUrl, vendor_profile } from "../../endpoints";
@@ -12,13 +12,13 @@ export default function VendorMaster() {
   const [vendor, setVendor] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchProfile = async () => {
-    const token = sessionStorage.getItem("token");
-    const userType = sessionStorage.getItem("userType");
+  const token = sessionStorage.getItem("token");
+  const isLogin = sessionStorage.getItem("isLogin") === "true";
+  const userType = sessionStorage.getItem("userType");
+  const isVendorAuthorized = Boolean(token && isLogin && String(userType) === "3");
 
-    if (!token || userType != 3) {
-      toast.error("Access denied. Please log in with a Vendor account.");
-      navigate("/login");
+  const fetchProfile = async () => {
+    if (!isVendorAuthorized) {
       return;
     }
 
@@ -33,20 +33,26 @@ export default function VendorMaster() {
       } else {
         toast.error(res.data.message || "Failed to load vendor profile.");
         if (res.data.status === 403 || res.data.status === 401) {
-          navigate("/login");
+          navigate("/error404", { replace: true });
         }
       }
     } catch (err) {
       toast.error(err.response?.data?.message || "Vendor authorization failed.");
-      navigate("/login");
+      navigate("/error404", { replace: true });
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchProfile();
-  }, []);
+    if (isVendorAuthorized) {
+      fetchProfile();
+    }
+  }, [isVendorAuthorized]);
+
+  if (!isVendorAuthorized) {
+    return <Navigate to="/error404" replace />;
+  }
 
   if (loading) {
     return (

@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import React, { Suspense, lazy } from "react";
 import { ToastContainer } from "react-toastify";
 import { HashLoader } from "react-spinners";
@@ -137,6 +137,7 @@ function App() {
                 <Route path="wallet" element={<VendorWallet />} />
                 <Route path="queries" element={<VendorQueries />} />
                 <Route path="settings" element={<VendorSettings />} />
+                <Route path="*" element={<Navigate to="/error404" replace />} />
               </Route>
 
               {/* Admin Items */}
@@ -159,8 +160,10 @@ function App() {
                 <Route path='/admin/manageorder' element={<ManageOrder />} />
                 <Route path='/admin/managequeries' element={<ManageQueries />} />
                 <Route path='/admin/announcements' element={<Announcements />} />
+                <Route path="*" element={<Navigate to="/error404" replace />} />
               </Route>
-              <Route path="*" element={<Error />} ></Route>
+              <Route path="/error404" element={<Error />} ></Route>
+              <Route path="*" element={<Navigate to="/error404" replace />} ></Route>
             </Routes>
           </Suspense>
           <VoiceSearch />
