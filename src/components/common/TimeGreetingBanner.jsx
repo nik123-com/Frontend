@@ -40,7 +40,7 @@ export default function TimeGreetingBanner() {
     };
   }, []);
 
-  const { timeOfDay, icon, faIcon, accentColor, wish, userInfo, formattedGreeting } = greetingData;
+  const { timeOfDay, icon, accentColor, wish, userInfo, formattedGreeting } = greetingData;
 
   // Dynamic theme background gradients based on system time of day
   const themeGradients = {
@@ -84,57 +84,6 @@ export default function TimeGreetingBanner() {
         <div className="row align-items-center g-3 position-relative" style={{ zIndex: 1 }}>
           {/* Left Greeting Icon & Message */}
           <div className="col-12 col-lg-8">
-            <div className="d-flex align-items-center flex-wrap gap-2 mb-2">
-              {/* Animated Greeting Period Badge */}
-              <span
-                className="badge d-inline-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill shadow-xs"
-                style={{
-                  backgroundColor: accentColor,
-                  color: "#ffffff",
-                  fontSize: "0.85rem",
-                  fontWeight: "600",
-                  letterSpacing: "0.3px"
-                }}
-              >
-                <i className={`${faIcon}`}></i>
-                <span>{timeOfDay.toUpperCase()} SPECIAL</span>
-              </span>
-
-              {/* User Role Badge */}
-              {userInfo.isLogin && (
-                <span
-                  className="badge d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill"
-                  style={{
-                    backgroundColor: userInfo.roleColor,
-                    color: "#ffffff",
-                    fontSize: "0.8rem",
-                    fontWeight: "600"
-                  }}
-                >
-                  <i className={userInfo.roleIcon}></i>
-                  <span>{userInfo.roleBadge}</span>
-                </span>
-              )}
-
-              {/* Gender Badge */}
-              {userInfo.genderInfo && (
-                <span
-                  className="badge d-inline-flex align-items-center gap-1 px-2.5 py-1.5 rounded-pill border"
-                  style={{
-                    backgroundColor: isNight ? "rgba(255,255,255,0.1)" : "#ffffff",
-                    color: userInfo.genderInfo.color,
-                    borderColor: userInfo.genderInfo.color,
-                    fontSize: "0.8rem",
-                    fontWeight: "600"
-                  }}
-                  title={`Registered Gender: ${userInfo.genderInfo.label}`}
-                >
-                  <i className={userInfo.genderInfo.icon}></i>
-                  <span>{userInfo.genderInfo.label}</span>
-                </span>
-              )}
-            </div>
-
             {/* Main Greeting Heading */}
             <h2
               className="fw-bold mb-1 d-flex align-items-center flex-wrap gap-2"

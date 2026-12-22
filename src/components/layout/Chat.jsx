@@ -1466,15 +1466,7 @@ export default function MyChatBot() {
                 <span className="Stellar-status-dot"></span>
               </div>
               <div className="Stellar-chat-title-container">
-                <div className="d-flex align-items-center gap-1.5">
-                  <h3 className="Stellar-chat-title mb-0">Stellar</h3>
-                  <span
-                    className="badge rounded-pill bg-white text-dark shadow-xs px-2 py-0.5"
-                    style={{ fontSize: "10px", fontWeight: "600" }}
-                  >
-                    {getTimeGreeting().icon} {getTimeGreeting().greeting}
-                  </span>
-                </div>
+                <h3 className="Stellar-chat-title mb-0">Stellar</h3>
                 <span className="Stellar-chat-subtitle">AI Shopping Assistant</span>
               </div>
             </div>
