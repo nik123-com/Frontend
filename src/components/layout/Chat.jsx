@@ -202,12 +202,23 @@ async function askStellar(
 ) {
   try {
     const userId = sessionStorage.getItem("userId");
+    const userType = sessionStorage.getItem("userType");
+    const userInfo = getUserRoleInfo();
+    const now = new Date();
+    const clientTimeInfo = {
+      time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: true }),
+      day: now.toLocaleDateString(undefined, { weekday: "long" }),
+      date: now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
+    };
     const response = await askContextualStellar({
       query: userMessage,
       customerName: customerName || "Shopper",
       userId: userId || null,
+      userType: userType || null,
+      userRole: userInfo.role || null,
       conversationHistory,
-      currentProductId
+      currentProductId,
+      clientTimeInfo
     });
 
     if (response.data && response.data.success) {
@@ -650,17 +661,37 @@ export default function MyChatBot() {
           userName || "Customer",
           userText,
           localMatches,
-          messages.slice(-6).map((m) => ({ sender: m.sender, text: m.text })),
+          messages.slice(-6).map((m) => ({
+            sender: m.sender,
+            text: m.text,
+            products: Array.isArray(m.products)
+              ? m.products.map((p) => ({
+                  _id: p._id,
+                  name: p.name,
+                  price: p.price,
+                  stock: p.stock,
+                  rating: p.rating,
+                  image: p.image,
+                  category_id: p.category_id,
+                  brand_id: p.brand_id,
+                  description: p.description
+                }))
+              : []
+          })),
           currentProductId
         );
         
-        // Strictly filter to active, in-stock products only
+        const isVendorResponse = Boolean(StellarResult.type && StellarResult.type.startsWith("vendor_"));
+        // Strictly filter to active, in-stock products for customers; keep vendor insights intact for vendors
         let finalProducts = Array.isArray(StellarResult.products)
-          ? StellarResult.products.filter(p => p && p.status !== false && Number(p.stock) > 0)
+          ? (isVendorResponse
+              ? StellarResult.products.filter((p) => Boolean(p))
+              : StellarResult.products.filter((p) => p && p.status !== false && Number(p.stock) > 0))
           : [];
 
         let botReplyText = StellarResult.message || "";
         const isActionOrPolicy =
+          isVendorResponse ||
           StellarResult.type === "action_navigation" ||
           StellarResult.type === "action_execution" ||
           StellarResult.type === "store_policy_faq" ||
@@ -765,7 +796,11 @@ export default function MyChatBot() {
 
   const handleViewProduct = (productId) => {
     if (productId) {
-      navigate(`/shopDetail/${productId}`);
+      if (location.pathname.toLowerCase().startsWith("/vendor")) {
+        navigate(`/vendor/products/edit/${productId}`);
+      } else {
+        navigate(`/shopDetail/${productId}`);
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -774,6 +809,10 @@ export default function MyChatBot() {
     e.stopPropagation();
     handleAddToCart(product, navigate);
   };
+
+  const isVendorMode =
+    location.pathname.toLowerCase().startsWith("/vendor") ||
+    getUserRoleInfo().role === "Vendor";
 
   const displayCategories = categories.length > 0 ? categories : [
     { name: "Bakery and Biscuits" },
@@ -788,16 +827,26 @@ export default function MyChatBot() {
     { name: "Personal care" }
   ];
 
-  const quickCategories = displayCategories.map((cat) => ({
-    id: cat._id || cat.name,
-    label: `${getCategoryIcon(cat.name)} ${cat.name}`,
-    query: `Show me ${cat.name} category`
-  }));
-  const isAdminOrVendor =
-    location.pathname.toLowerCase().startsWith("/admin") ||
-    location.pathname.toLowerCase().startsWith("/vendor");
+  const vendorQuickChips = [
+    { id: "v-demand", label: "📈 Demanding Products", query: "What is the more demanding product?" },
+    { id: "v-persona", label: "👥 Buyer Persona", query: "What kind of person likes my products?" },
+    { id: "v-rules", label: "📜 Vendor Rules", query: "Rules and Regulations for Vendor" },
+    { id: "v-reviews", label: "⭐ Product Reviews", query: "Reviews regarding my products" },
+    { id: "v-self", label: "👤 About Me", query: "Tell me something about me" },
+    { id: "v-time", label: "🕒 Time & Day", query: "What's the time and day today?" }
+  ];
 
-  if (isAdminOrVendor) {
+  const quickCategories = isVendorMode
+    ? vendorQuickChips
+    : displayCategories.map((cat) => ({
+        id: cat._id || cat.name,
+        label: `${getCategoryIcon(cat.name)} ${cat.name}`,
+        query: `Show me ${cat.name} category`
+      }));
+
+  const isAdminRoute = location.pathname.toLowerCase().startsWith("/admin");
+
+  if (isAdminRoute) {
     return null;
   }
 
@@ -1520,6 +1569,8 @@ export default function MyChatBot() {
                             if (act.action === "NAVIGATE" && act.target) {
                               navigate(act.target);
                               window.scrollTo({ top: 0, behavior: "smooth" });
+                            } else if (act.action === "OPEN_URL" && act.target) {
+                              window.open(act.target, "_blank", "noopener,noreferrer");
                             }
                           }}
                         >
@@ -1597,13 +1648,15 @@ export default function MyChatBot() {
                                   >
                                     View
                                   </button>
-                                  <button
-                                    type="button"
-                                    className="Stellar-card-btn cart-btn"
-                                    onClick={(e) => handleAddProductToCart(e, product)}
-                                  >
-                                    Add
-                                  </button>
+                                  {!isVendorMode && (
+                                    <button
+                                      type="button"
+                                      className="Stellar-card-btn cart-btn"
+                                      onClick={(e) => handleAddProductToCart(e, product)}
+                                    >
+                                      Add
+                                    </button>
+                                  )}
                                 </div>
                               </div>
                             </div>
